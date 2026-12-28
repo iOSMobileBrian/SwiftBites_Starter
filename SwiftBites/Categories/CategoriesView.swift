@@ -1,27 +1,32 @@
 import SwiftUI
+import SwiftData
 
 struct CategoriesView: View {
-  @Environment(\.storage) private var storage
-  @State private var query = ""
+@Environment(\.modelContext) private var context
+@Query(sort: \Category.name, order: .forward) private var categories: [Category]
+@State private var searchText: String = ""
 
   // MARK: - Body
 
   var body: some View {
     NavigationStack {
-      content
-        .navigationTitle("Categories")
-        .toolbar {
-          if !storage.categories.isEmpty {
-            NavigationLink(value: CategoryForm.Mode.add) {
-              Label("Add", systemImage: "plus")
-            }
-          }
-        }
-        .navigationDestination(for: CategoryForm.Mode.self) { mode in
-          CategoryForm(mode: mode)
-        }
-        .navigationDestination(for: RecipeForm.Mode.self) { mode in
-          RecipeForm(mode: mode)
+        VStack {
+            TextField("Search...", text: $searchText)
+            content
+                .navigationTitle("Categories")
+                .toolbar {
+                    if !categories.isEmpty {
+                        NavigationLink(value: CategoryForm.Mode.add) {
+                            Label("Add", systemImage: "plus")
+                        }
+                    }
+                }
+                .navigationDestination(for: CategoryForm.Mode.self) { mode in
+                    CategoryForm(mode: mode)
+                }
+                .navigationDestination(for: RecipeForm.Mode.self) { mode in
+                    RecipeForm(mode: mode)
+                }
         }
     }
   }
@@ -30,15 +35,11 @@ struct CategoriesView: View {
 
   @ViewBuilder
   private var content: some View {
-    if storage.categories.isEmpty {
+    if categories.isEmpty {
       empty
     } else {
-      list(for: storage.categories.filter {
-        if query.isEmpty {
-          return true
-        } else {
-          return $0.name.localizedStandardContains(query)
-        }
+      list(for: categories.filter { category in
+        searchText.isEmpty || category.name.localizedStandardContains(searchText)
       })
     }
   }
@@ -62,12 +63,12 @@ struct CategoriesView: View {
   private var noResults: some View {
     ContentUnavailableView(
       label: {
-        Text("Couldn't find \"\(query)\"")
+        Text("Couldn't find \"\(searchText)\"")
       }
     )
   }
 
-  private func list(for categories: [MockCategory]) -> some View {
+  private func list(for categories: [Category]) -> some View {
     ScrollView(.vertical) {
       if categories.isEmpty {
         noResults
@@ -77,6 +78,6 @@ struct CategoriesView: View {
         }
       }
     }
-    .searchable(text: $query)
+    .searchable(text: $searchText)
   }
 }
