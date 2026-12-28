@@ -10,8 +10,7 @@ struct CategoriesView: View {
 
   var body: some View {
     NavigationStack {
-        VStack {
-            TextField("Search...", text: $searchText)
+        
             content
                 .navigationTitle("Categories")
                 .toolbar {
@@ -29,7 +28,6 @@ struct CategoriesView: View {
                 }
         }
     }
-  }
 
   // MARK: - Views
 
