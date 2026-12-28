@@ -13,7 +13,7 @@ struct IngredientsView: View {
   @Environment(\.modelContext) private var context
   @Query(sort: \Ingredient.name, order: .forward) private var ingredients: [Ingredient]
   @Environment(\.dismiss) private var dismiss
-  @State private var query = ""
+  @State private var searchText = ""
 
   // MARK: - Body
 
@@ -42,10 +42,10 @@ struct IngredientsView: View {
       empty
     } else {
       list(for: ingredients.filter {
-        if query.isEmpty {
+        if searchText.isEmpty {
           return true
         } else {
-          return $0.name.localizedStandardContains(query)
+          return $0.name.localizedStandardContains(searchText)
         }
       })
     }
@@ -70,7 +70,7 @@ struct IngredientsView: View {
   private var noResults: some View {
     ContentUnavailableView(
       label: {
-        Text("Couldn't find \"\(query)\"")
+        Text("Couldn't find \"\(searchText)\"")
       }
     )
     .listRowSeparator(.hidden)
@@ -91,7 +91,7 @@ struct IngredientsView: View {
         }
       }
     }
-    .searchable(text: $query)
+    .searchable(text: $searchText)
     .listStyle(.plain)
   }
 
